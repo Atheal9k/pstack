@@ -1,0 +1,13 @@
+{
+  "name": "pstack-local",
+  "owner": {
+    "name": "Atheal9k"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./claude",
+      "description": "pstack ported to Claude Code: 44 skills, 2 agents, 23 playbooks."
+    }
+  ]
+}
