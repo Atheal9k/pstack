@@ -33,7 +33,7 @@ Vendored from `cursor/plugins` pstack v0.14.3, upstream commit `46756f8`.
 **Claude Code** — from the repo root:
 
 ```bash
-claude plugin marketplace add .
+claude plugin marketplace add ./   # the trailing slash matters; bare "." is rejected
 claude plugin install pstack@pstack-local
 /pstack:setup-pstack
 ```

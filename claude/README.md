@@ -7,7 +7,7 @@ The Claude Code port of [pstack](https://github.com/cursor/plugins/tree/main/pst
 From the repository root:
 
 ```bash
-claude plugin marketplace add .
+claude plugin marketplace add ./   # the trailing slash matters; bare "." is rejected
 claude plugin install pstack@pstack-local
 ```
 
@@ -56,3 +56,31 @@ The 21 `principle-*` skills are leaf references that other skills navigate to; y
 ```bash
 cd skills/poteto-mode/scripts && npm install && npm test && npm run typecheck
 ```
+
+## Updating after you edit the repo
+
+`claude plugin install` copies the tree into
+`~/.claude/plugins/cache/pstack-local/pstack/<version>/`. It is a copy, not a
+symlink, so edits here do not reach an installed session. After changing a
+skill, reinstall:
+
+```bash
+claude plugin uninstall pstack@pstack-local
+claude plugin install pstack@pstack-local
+```
+
+Bump `version` in `.claude-plugin/plugin.json` when the change is worth
+tracking, since the cache is keyed by version.
+
+## Token cost
+
+`claude plugin details pstack` reports the real numbers. As shipped:
+
+- **~3.8k tokens always-on**, added to every session. That is 44 skill
+  descriptions plus 2 agent descriptions, which is what lets the model route
+  to them.
+- Bodies load only on invoke. The heavy ones are `poteto-mode` (~6.3k),
+  `technical-writing` (~3.8k), `how` (~2.5k), and `unslop` (~2.2k).
+
+If ~3.8k always-on is too much for a given project, `claude plugin disable
+pstack` turns it off without uninstalling.
