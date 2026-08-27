@@ -41,7 +41,8 @@ claude plugin install pstack@pstack-local
 **Codex / ChatGPT**:
 
 ```bash
-bash codex/scripts/install.sh
+codex plugin marketplace add ./ && codex plugin add pstack@pstack-local
+# or, without a marketplace: bash codex/scripts/install.sh
 # paste the printed [agents] block into ~/.codex/config.toml
 $setup-pstack
 ```
