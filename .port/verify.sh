@@ -102,5 +102,33 @@ for f in claude/skills/*/SKILL.md codex/skills/*/SKILL.md; do
 done
 check "skill name matches directory, description present" 0 "$bad"
 
+# An unquoted description containing ": " parses as a YAML mapping and the whole
+# frontmatter block is silently dropped at load time. Parse every block for real.
+python - <<'PY'
+import pathlib, re, sys
+try:
+    import yaml
+except ImportError:
+    print("  skip  pyyaml unavailable"); sys.exit(0)
+bad = []
+for f in sorted(list(pathlib.Path(".").glob("*/skills/*/SKILL.md")) +
+                list(pathlib.Path(".").glob("*/agents/*.md"))):
+    text = f.read_text(encoding="utf-8")
+    m = re.match(r"^---\r?\n(.*?)\r?\n---", text, re.S)
+    if not m:
+        bad.append(f"{f}: no frontmatter block"); continue
+    try:
+        data = yaml.safe_load(m.group(1))
+    except yaml.YAMLError as exc:
+        bad.append(f"{f}: {str(exc).splitlines()[0]}"); continue
+    if not isinstance(data, dict) or "name" not in data:
+        bad.append(f"{f}: frontmatter is not a mapping with a name")
+for b in bad:
+    print(f"  FAIL  {b}")
+print(f"  ok    all frontmatter blocks parse as YAML" if not bad else f"  {len(bad)} bad block(s)")
+sys.exit(1 if bad else 0)
+PY
+[ $? -ne 0 ] && fails=$((fails + 1))
+
 echo
 if [ "$fails" -eq 0 ]; then echo "ALL CHECKS PASSED"; else echo "$fails CHECK(S) FAILED"; exit 1; fi

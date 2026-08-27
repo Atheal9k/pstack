@@ -1,6 +1,6 @@
 ---
 name: poteto-agent
-description: Routing target for `/pstack:poteto-mode` and any request for poteto's style. Resume an existing `poteto-agent` for the conversation rather than spawning a sibling. Reads the `poteto-mode` skill's `SKILL.md` in full before any work, including its inline Principles index. Substituting `general-purpose` skips that read and drifts. Callers pass `run_in_background: true` on the `Agent` call when they want it detached.
+description: Routing target for `/pstack:poteto-mode` and any request for poteto's style. Resume an existing `poteto-agent` for the conversation rather than spawning a sibling. Reads the `poteto-mode` skill's `SKILL.md` in full before any work, including its inline Principles index. Substituting `general-purpose` skips that read and drifts. Callers set `run_in_background` true on the `Agent` call when they want it detached.
 ---
 
 # Poteto subagent

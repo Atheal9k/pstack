@@ -19,7 +19,7 @@ r() {
 r agents/comment-sicko.md 'name: Comment Sicko' 'name: comment-sicko'
 r agents/comment-sicko.md '# Comment Sicko' '# comment-sicko'
 sed -i '/^is_background: true$/d' agents/poteto-agent.md
-CALLERS='Callers pass `run_in_background: true` on the `Agent` call when they want it detached.'
+CALLERS='Callers set `run_in_background` true on the `Agent` call when they want it detached.'
 grep -qF -- "$CALLERS" agents/poteto-agent.md || \
   r agents/poteto-agent.md 'Substituting `general-purpose` skips that read and drifts.' \
     "Substituting \`general-purpose\` skips that read and drifts. $CALLERS"
