@@ -1,0 +1,6 @@
+interface:
+  display_name: "Poteto Mode"
+  short_description: "Rigorous agent style with 23 task playbooks"
+  default_prompt: "Use $poteto-mode for this."
+policy:
+  allow_implicit_invocation: false

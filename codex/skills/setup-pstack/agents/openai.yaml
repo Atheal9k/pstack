@@ -1,0 +1,4 @@
+interface:
+  display_name: "Setup Pstack"
+  short_description: "Configure which models pstack uses per role"
+  default_prompt: "Use $setup-pstack for this."

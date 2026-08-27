@@ -1,0 +1,6 @@
+interface:
+  display_name: "Interrogate"
+  short_description: "Use for \\\"interrogate\\\", \\\"adversarial review\\\", \\\"multi-model"
+  default_prompt: "Use $interrogate for this."
+policy:
+  allow_implicit_invocation: false

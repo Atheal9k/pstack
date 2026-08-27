@@ -1,7 +1,6 @@
 ---
 name: setup-pstack
 description: Configure which models pstack uses per role. Detects your available model tiers and writes a pstack section into ~/.claude/CLAUDE.md that overrides the skill defaults. Use for /pstack:setup-pstack, "configure pstack models", or changing pstack's model choices.
-disable-model-invocation: true
 ---
 
 # Setup pstack

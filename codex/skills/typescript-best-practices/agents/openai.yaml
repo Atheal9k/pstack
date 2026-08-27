@@ -1,0 +1,4 @@
+interface:
+  display_name: "TypeScript Best Practices"
+  short_description: "Type-level patterns for safer TypeScript"
+  default_prompt: "Use $typescript-best-practices for this."

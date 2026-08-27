@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, describe, it } from "node:test";
+import { expect } from "../expect.ts";
+import { spawn, spawnSync } from "node:child_process";
 import {
   chmod,
   mkdir,
@@ -10,7 +12,7 @@ import {
 } from "node:fs/promises";
 import { realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import {
   NotFoundError,
   UserError,
@@ -20,7 +22,7 @@ import {
   type Store,
 } from "./store.ts";
 
-const SCRIPT = join(import.meta.dir, "orch.ts");
+const SCRIPT = join(import.meta.dirname, "orch.ts");
 const directories: string[] = [];
 const handles: Store[] = [];
 
@@ -62,8 +64,8 @@ function git({
   args: readonly string[];
   repo: string;
 }): string {
-  const result = Bun.spawnSync(["git", "-C", repo, ...args]);
-  if (result.exitCode !== 0) {
+  const result = spawnSync("git", ["-C", repo, ...args]);
+  if (result.status !== 0) {
     throw new Error(
       `git ${args.join(" ")} failed: ${result.stderr.toString()}`
     );
@@ -101,6 +103,11 @@ async function makeGitStack(directory: string): Promise<{
     openSha: git({ repo, args: ["rev-parse", "stack/open"] }),
   };
 }
+
+const POSIX_ONLY_GT =
+  process.platform === "win32"
+    ? "fake-gt fixture is a bash script; execFileSync cannot resolve it on Windows"
+    : false;
 
 async function withFakeGt<T>({
   directory,
@@ -147,7 +154,7 @@ esac
   await chmod(gt, 0o755);
 
   const originalPath = process.env.PATH;
-  process.env.PATH = `${bin}:${originalPath ?? ""}`;
+  process.env.PATH = `${bin}${delimiter}${originalPath ?? ""}`;
   try {
     return await operation(outputPath);
   } finally {
@@ -163,9 +170,9 @@ function runCli(
   args: readonly string[],
   env: Readonly<Record<string, string | undefined>> = process.env
 ): RunResult {
-  const result = Bun.spawnSync([process.execPath, SCRIPT, ...args], { env });
+  const result = spawnSync(process.execPath, [SCRIPT, ...args], { env });
   return {
-    code: result.exitCode,
+    code: result.status,
     stdout: result.stdout.toString(),
     stderr: result.stderr.toString(),
   };
@@ -334,8 +341,8 @@ describe("Store", () => {
 
   it("replaces a stale lock whose holder pid is dead", async () => {
     const { directory } = await initializedStore();
-    const exited = Bun.spawn(["true"]);
-    await exited.exited;
+    const exited = spawn(process.execPath, ["-e", ""]);
+    await new Promise((resolve) => exited.on("exit", resolve));
     await writeFile(join(directory, ".orch.lock"), `${exited.pid}\n`);
 
     const stale: string[] = [];
@@ -406,7 +413,7 @@ describe("Store", () => {
     ]);
   });
 
-  it("resolves the ordered Graphite frontier and validates an optional pin", async () => {
+  it("resolves the ordered Graphite frontier and validates an optional pin", { skip: POSIX_ONLY_GT }, async () => {
     const { directory, store } = await initializedStore();
     const stack = await makeGitStack(directory);
     const output = `◯ main
@@ -478,7 +485,7 @@ describe("Store", () => {
     });
   });
 
-  it("rejects unparseable Graphite output loudly", async () => {
+  it("rejects unparseable Graphite output loudly", { skip: POSIX_ONLY_GT }, async () => {
     const { directory, store } = await initializedStore();
     const stack = await makeGitStack(directory);
 
