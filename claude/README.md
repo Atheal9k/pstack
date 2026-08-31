@@ -1,13 +1,13 @@
 # pstack for Claude Code
 
-The Claude Code port of [pstack](https://github.com/cursor/plugins/tree/main/pstack). 44 skills, 2 agents, 23 playbooks, packaged as a plugin.
+The Claude Code port of [pstack](https://github.com/cursor/plugins/tree/main/pstack). 44 skills, 2 agents, 23 playbooks, packaged as a plugin, plus 2 local skills this port adds.
 
 ## Install
 
 From the repository root:
 
 ```bash
-claude plugin marketplace add .
+claude plugin marketplace add ./   # the trailing slash matters; bare "." is rejected
 claude plugin install pstack@pstack-local
 ```
 
@@ -29,6 +29,13 @@ Plugin skills are namespaced, so every skill is `/pstack:<name>`:
 /pstack:interrogate      adversarial multi-reviewer pass before shipping
 /pstack:tdd              test-driven loop
 /pstack:unslop           strip slop from prose
+```
+
+Two skills are local to this port and wire pstack to Linear and GitHub:
+
+```
+/pstack:tickets          find or file the Linear issue, then take the branch name from it
+/pstack:daily-report     turn a PR, or a day of them, back into dotpoints plus links
 ```
 
 The 21 `principle-*` skills are leaf references that other skills navigate to; you rarely invoke them directly.
@@ -56,3 +63,31 @@ The 21 `principle-*` skills are leaf references that other skills navigate to; y
 ```bash
 cd skills/poteto-mode/scripts && npm install && npm test && npm run typecheck
 ```
+
+## Updating after you edit the repo
+
+`claude plugin install` copies the tree into
+`~/.claude/plugins/cache/pstack-local/pstack/<version>/`. It is a copy, not a
+symlink, so edits here do not reach an installed session. After changing a
+skill, reinstall:
+
+```bash
+claude plugin uninstall pstack@pstack-local
+claude plugin install pstack@pstack-local
+```
+
+Bump `version` in `.claude-plugin/plugin.json` when the change is worth
+tracking, since the cache is keyed by version.
+
+## Token cost
+
+`claude plugin details pstack` reports the real numbers. As shipped:
+
+- **~3.8k tokens always-on**, added to every session. That is 44 skill
+  descriptions plus 2 agent descriptions, which is what lets the model route
+  to them.
+- Bodies load only on invoke. The heavy ones are `poteto-mode` (~6.3k),
+  `technical-writing` (~3.8k), `how` (~2.5k), and `unslop` (~2.2k).
+
+If ~3.8k always-on is too much for a given project, `claude plugin disable
+pstack` turns it off without uninstalling.

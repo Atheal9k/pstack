@@ -72,3 +72,62 @@ cd skills/poteto-mode/scripts && npm install && npm test && npm run typecheck
 ```
 
 52 tests, 50 passing, 2 skipped on Windows: the fake-`gt` fixture is a bash script and `execFileSync` cannot resolve it there. They run on macOS and Linux.
+
+## Installing as a plugin (verified)
+
+```bash
+codex plugin marketplace add ./          # bare "." is rejected; use "./"
+codex plugin add pstack@pstack-local     # the subcommand is `add`, not `install`
+```
+
+That lands 44 skills at `~/.codex/plugins/cache/pstack-local/pstack/<version>/`.
+
+**The plugin manifest cannot register the subagent roles.** Codex's plugin
+schema takes `skills`, `hooks`, `mcpServers`, and `apps` only, so the two
+roles need a separate step:
+
+```bash
+cp codex/agents/*.toml ~/.codex/agents/
+```
+
+then a block in `~/.codex/config.toml` (use absolute paths; `~` expansion in
+`config_file` is unverified on Windows):
+
+```toml
+[agents]
+enabled = true
+
+[agents.poteto-agent]
+config_file = "C:/Users/you/.codex/agents/poteto-agent.toml"
+description = "poteto-mode's full agent style for delegated work"
+
+[agents.comment-sicko]
+config_file = "C:/Users/you/.codex/agents/comment-sicko.toml"
+description = "read-only comment reviewer, invoked through $no-comments"
+```
+
+## How invocation actually behaves
+
+Measured against Codex 0.150 with `codex exec`:
+
+| | in context automatically | reachable by `$name` in `codex exec` |
+|---|---|---|
+| `how`, `why`, `unslop`, `setup-pstack`, `typescript-best-practices` | yes | n/a, already loaded |
+| the other 39 | no, by design | **no** |
+
+`policy.allow_implicit_invocation: false` keeps a skill out of the model's
+context, which is the point: 44 descriptions would be a large permanent tax.
+The documented way back in is `$name` in the interactive CLI or `@name` in
+ChatGPT. In `codex exec` there is no skills picker, so `$poteto-mode` is just
+text and the skill does not load.
+
+What does work everywhere, including `exec`: ask Codex to read the skill. Given
+"find and read the poteto-mode skill", it locates
+`~/.codex/plugins/cache/pstack-local/pstack/<version>/skills/poteto-mode/SKILL.md`
+on its own and follows it.
+
+If you want the router always routable, drop
+`policy.allow_implicit_invocation: false` from
+`skills/poteto-mode/agents/openai.yaml` and reinstall. That puts one more
+description in every session's context and lets Codex reach for poteto-mode
+without being told.
