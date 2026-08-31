@@ -22,6 +22,7 @@ Vendored from `cursor/plugins` pstack v0.14.3, upstream commit `46756f8`.
 | Scripts runtime | bun | Node 24 | Node 24 |
 | Explicit-only skills | `disable-model-invocation` | `disable-model-invocation` | `agents/openai.yaml` policy |
 | Slack automation (benny) | included | — | — |
+| Linear ticketing | — | `tickets`, `daily-report` | — |
 | Guide docs | `docs/guide/` | — | — |
 
 `cursor/` is a byte-for-byte copy of upstream. The ports drop benny (Slack-triggered automation, which has no equivalent primitive on either platform) and the Cursor-specific guide docs; everything else carries over.

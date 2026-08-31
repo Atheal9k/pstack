@@ -1,6 +1,6 @@
 # pstack for Claude Code
 
-The Claude Code port of [pstack](https://github.com/cursor/plugins/tree/main/pstack). 44 skills, 2 agents, 23 playbooks, packaged as a plugin.
+The Claude Code port of [pstack](https://github.com/cursor/plugins/tree/main/pstack). 44 skills, 2 agents, 23 playbooks, packaged as a plugin, plus 2 local skills this port adds.
 
 ## Install
 
@@ -29,6 +29,13 @@ Plugin skills are namespaced, so every skill is `/pstack:<name>`:
 /pstack:interrogate      adversarial multi-reviewer pass before shipping
 /pstack:tdd              test-driven loop
 /pstack:unslop           strip slop from prose
+```
+
+Two skills are local to this port and wire pstack to Linear and GitHub:
+
+```
+/pstack:tickets          find or file the Linear issue, then take the branch name from it
+/pstack:daily-report     turn a PR, or a day of them, back into dotpoints plus links
 ```
 
 The 21 `principle-*` skills are leaf references that other skills navigate to; you rarely invoke them directly.
